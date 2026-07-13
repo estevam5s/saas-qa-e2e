@@ -175,8 +175,13 @@ Este é o entregável. Use o template incluído nesta skill:
   bloqueio no bloco "Cobertura por TestSprite" (com a evidência do `failure.json`).
 - Escreva o HTML preenchido num arquivo do scratchpad e publique com a ferramenta
   `Artifact` (favicon coerente com o SaaS; `title` estável).
+- **Mantenha a barra de download** do template (`.dl-bar` + o `<script>` no fim): ela dá
+  ao usuário os botões **"⬇ Baixar HTML"** (baixa o relatório self-contained, abre offline)
+  e **"🖨 PDF"** (salva via impressão). Não remova esses elementos ao preencher o template —
+  é o que torna o relatório baixável/compartilhável como arquivo, não só como link.
 - No fim, **entregue o link do Artifact** ao usuário + um resumo de 3 linhas
-  (verificados / bugs corrigidos / bloqueios).
+  (verificados / bugs corrigidos / bloqueios). Diga que dá para **baixar** o relatório
+  pelos botões no canto superior direito da página.
 
 Modelo de referência do padrão esperado:
 https://claude.ai/code/artifact/77e0468a-f47f-4acc-851e-7e4fc8916996

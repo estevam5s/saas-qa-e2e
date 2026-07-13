@@ -17,7 +17,9 @@ bugs e erros críticos, corrigi-los, e ter um relatório entregável/compartilh�
    TestSprite volta `blocked` por infraestrutura (ex.: challenge de bot da Vercel).
 4. **Cruza com os logs do Supabase** (`error_logs`) para achar a causa-raiz com stack trace.
 5. **Corrige os bugs críticos** e re-verifica ao vivo.
-6. **Publica um relatório profissional** como Artifact (padrão em `report-template.html`).
+6. **Publica um relatório profissional** como Artifact (padrão em `report-template.html`)
+   — com botões **⬇ Baixar HTML** (relatório self-contained, abre offline) e **🖨 PDF**,
+   para o time poder baixar e compartilhar o relatório como arquivo, não só como link.
 
 Modelo de referência do relatório:
 <https://claude.ai/code/artifact/77e0468a-f47f-4acc-851e-7e4fc8916996>

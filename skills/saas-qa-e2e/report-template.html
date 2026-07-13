@@ -33,8 +33,19 @@
   body{margin:0;background:
       radial-gradient(1200px 600px at 80% -10%,rgba(139,92,246,.10),transparent 60%),
       var(--bg);
-    color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased;}
+    color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;}
   .wrap{max-width:960px;margin:0 auto;padding:clamp(20px,5vw,56px) clamp(16px,4vw,32px) 80px;}
+  /* Barra de download — permite baixar o relatório (HTML self-contained) ou salvar em PDF. */
+  .dl-bar{position:fixed;top:16px;right:16px;z-index:50;display:flex;gap:8px}
+  .dl-bar button{font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;
+    display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:10px;
+    color:var(--ink);background:rgba(20,20,28,.72);border:1px solid var(--line2);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:border-color .15s,background .15s}
+  .dl-bar button:hover{border-color:var(--violet-soft);background:rgba(30,28,44,.9)}
+  .dl-bar button:focus-visible{outline:2px solid var(--violet-soft);outline-offset:2px}
+  @media (max-width:640px){.dl-bar button span{display:none}.dl-bar button{padding:9px}}
+  @media print{.dl-bar{display:none}}
   a{color:var(--violet-soft);text-decoration:none} a:hover{text-decoration:underline}
   code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
   .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--violet-soft);margin:0 0 14px}
@@ -82,6 +93,11 @@
   ol.recs li b{color:var(--ink)}
   footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);color:var(--ink3);font-size:12.5px;font-family:var(--mono)}
 </style>
+
+<div class="dl-bar">
+  <button id="dl-html" type="button" title="Baixar o relatório como arquivo HTML">⬇ <span>Baixar HTML</span></button>
+  <button id="dl-pdf" type="button" title="Salvar o relatório em PDF (via impressão)">🖨 <span>PDF</span></button>
+</div>
 
 <div class="wrap">
   <p class="eyebrow">Relatório de QA · {{DOMINIO}}</p>
@@ -153,3 +169,27 @@
 
   <footer>{{RODAPE}}</footer>
 </div>
+
+<script>
+  // Download self-contained: serializa o próprio documento renderizado (com <head>/estilos
+  // injetados) num Blob e baixa como .html — abre offline em qualquer navegador.
+  (function () {
+    var slug = (document.title || "relatorio-qa").toLowerCase()
+      .normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "relatorio-qa";
+    var htmlBtn = document.getElementById("dl-html");
+    var pdfBtn = document.getElementById("dl-pdf");
+    if (htmlBtn) htmlBtn.addEventListener("click", function () {
+      try {
+        var doc = "<!doctype html>\n<html lang=\"pt-BR\">\n" + document.documentElement.innerHTML + "\n</html>";
+        var blob = new Blob([doc], { type: "text/html;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = slug + ".html";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      } catch (e) { window.print(); } // fallback se o sandbox bloquear download
+    });
+    if (pdfBtn) pdfBtn.addEventListener("click", function () { window.print(); });
+  })();
+</script>
