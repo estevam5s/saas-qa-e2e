@@ -1,6 +1,6 @@
 ---
 name: saas-qa-e2e
-description: Rode um QA end-to-end completo e profissional de um SaaS em produção (ou local), usando TestSprite E um navegador real (Claude in Chrome) EM CONJUNTO — descobrir as rotas pelo código, criar/rodar testes no TestSprite para vereditos automatizados, logar como usuário de teste e varrer TODAS as telas e funcionalidades no navegador (cobertura profunda + rede de segurança quando o TestSprite é bloqueado por infra), caçar bugs/erros críticos (crashes, telas em branco, console, error boundaries, features quebradas), cruzar com a tabela de logs do Supabase quando houver, CORRIGIR os bugs críticos e re-verificar, e no final publicar um RELATÓRIO visual profissional como Artifact (no padrão do modelo incluído). Use quando o usuário pedir para "testar o SaaS inteiro (com TestSprite)", "verificar se tem bug/erro crítico", "fazer QA da aplicação", "testar todas as funcionalidades e gerar relatório", ou apontar um SaaS para auditar ponta-a-ponta. Combina o TestSprite (veredito automatizado repetível) com auditoria por agente no navegador (profundidade + fallback), terminando num relatório entregável — NÃO é apenas setup de suíte (testsprite-onboard) nem verificação de uma única mudança (testsprite-verify).
+description: Rode um QA end-to-end completo e profissional de um SaaS em produção (ou local), usando TestSprite E um navegador real (Claude in Chrome) EM CONJUNTO — descobrir as rotas pelo código, criar/rodar testes no TestSprite para vereditos automatizados, logar como usuário de teste e varrer TODAS as telas e funcionalidades no navegador (cobertura EXAUSTIVA — todas as rotas do app, se tem 50 testa as 50, tanto no TestSprite quanto no navegador; profundidade + rede de segurança quando o TestSprite é bloqueado por infra), caçar bugs/erros críticos (crashes, telas em branco, console, error boundaries, features quebradas), cruzar com a tabela de logs do Supabase quando houver, CORRIGIR os bugs críticos e re-verificar, e no final publicar um RELATÓRIO visual profissional como Artifact (no padrão do modelo incluído). Use quando o usuário pedir para "testar o SaaS inteiro (com TestSprite)", "verificar se tem bug/erro crítico", "fazer QA da aplicação", "testar todas as funcionalidades e gerar relatório", ou apontar um SaaS para auditar ponta-a-ponta. Combina o TestSprite (veredito automatizado repetível) com auditoria por agente no navegador (profundidade + fallback), terminando num relatório entregável — NÃO é apenas setup de suíte (testsprite-onboard) nem verificação de uma única mudança (testsprite-verify).
 ---
 
 # SaaS QA end-to-end (navegador real → correções → relatório)
@@ -9,6 +9,10 @@ Seu trabalho: pegar um SaaS e deixá-lo **auditado de ponta a ponta**. Você nav
 aplicação inteira como um usuário real, encontra o que está quebrado, **corrige os
 bugs críticos**, e entrega um **relatório profissional** (Artifact) que o dono do
 produto pode ler em 30 segundos e compartilhar com o time.
+
+**Cobertura é EXAUSTIVA, não amostral.** Teste a aplicação COMPLETA — todas as rotas,
+funcionalidades e features. Se a plataforma tem 50 rotas, o inventário tem 50 e todas
+são testadas (inclusive no TestSprite). Nenhuma rota do inventário pode ficar de fora.
 
 Você trabalha em **duas camadas que se complementam**:
 
@@ -59,8 +63,25 @@ Varra o repo e monte um mapa concreto ANTES de abrir o navegador:
   gráficos (hydration), tradução automática, real-time.
 - **Onde erros são logados** (procure `logEvent`, `error_logs`, `global-error`).
 
-Liste as **8–20 rotas/fluxos mais importantes**. Prefira rota derivada do código a
-crawl cego. Essa mesma lista vira os cenários do TestSprite E o roteiro da varredura.
+**Enumere TODAS as rotas e funcionalidades — cobertura exaustiva, não amostra.** O
+objetivo é testar a aplicação INTEIRA: se ela tem 50 rotas/features, o inventário tem 50
+(e todas serão testadas, inclusive no TestSprite). Levante o inventário completo a partir
+do código, sem cortar:
+
+- **Toda rota de página** — no App Router, faça glob de `**/page.tsx|page.js` (inclusive
+  grupos `(...)`, rotas dinâmicas `[param]` e catch-all `[...slug]`); no Pages Router,
+  `pages/**`. Liste cada uma, pública e autenticada.
+- **Toda feature/ação dentro de cada tela** — não só "a página abre": cada aba, modal,
+  formulário, botão de ação, gráfico, filtro, busca, upload, export, toggle de plano.
+- **Toda rota de API relevante** ao fluxo do usuário (as que uma feature consome).
+- **Cada rota dinâmica** com ao menos um caso real (ex.: um `[username]`/`[id]` que exista)
+  e o caso "não encontrado".
+
+Monte a lista COMPLETA (numerada). Prefira rota derivada do código a crawl cego. Essa
+mesma lista vira os cenários do TestSprite E o roteiro da varredura — e a régua do que
+significa "terminei": nenhuma rota do inventário pode ficar sem ter sido testada. Se o
+inventário for grande, agrupe por área para não perder nenhuma, mas NÃO reduza a um
+"top N".
 
 ### 2. TestSprite — crie o projeto e rode os testes (camada automatizada)
 
@@ -73,13 +94,21 @@ rodar `testsprite setup` — não configure por ele.
   testsprite project create --type frontend --name "<SaaS>" --url <URL> \
     [--username <user> --password-file <arquivo-secreto>]
   ```
-- **Autoria** — 1 plano JSON por fluxo (dos 8–20 do passo 1), com `projectId`,
-  `type:"frontend"`, `name` e `planSteps`. Cada `assertion` deve nomear um resultado
-  **concreto e observável** (elemento/texto/URL/contagem) — nunca "verifica se funciona".
-- **Criar em lote**: `testsprite test create-batch --plan-from-dir ./ts-plans`
-- **Rodar** (com veredito): `testsprite test run <testId> --wait`  (ou re-esperar com
-  `testsprite test wait <runId>`). Rode os fluxos de maior valor; avise o custo em créditos
-  antes de rodar a suíte toda.
+- **Autoria — 1 plano JSON por rota/fluxo do inventário COMPLETO** (não um subconjunto),
+  com `projectId`, `type:"frontend"`, `name` e `planSteps`. Cada `assertion` deve nomear um
+  resultado **concreto e observável** (elemento/texto/URL/contagem) — nunca "verifica se
+  funciona". Uma tela com várias features rende mais de um plano (ex.: "abre", "submete o
+  form", "o filtro X funciona").
+- **Criar em lote**: `testsprite test create-batch --plan-from-dir ./ts-plans` — o
+  `create-batch` aceita **até 50 planos por chamada**; se o inventário passar de 50,
+  divida em vários diretórios/lotes e rode o comando quantas vezes forem necessárias até
+  TODOS os planos existirem. Não pare no primeiro lote.
+- **Rodar TODOS** (com veredito): a meta é cobertura total, então rode cada teste
+  (`testsprite test run <testId> --wait`, ou `test wait <runId>`). **Antes de disparar a
+  suíte inteira, informe ao usuário o custo em créditos** (≈2 créditos/teste FE) para ele
+  confirmar — mas o padrão desta skill é rodar TODOS, não uma amostra. Se algum teste
+  voltar `blocked` por infra/2FA, cubra aquela rota no navegador (passos 3–5) — o importante
+  é que nenhuma rota do inventário fique sem veredito (TestSprite) OU verificação manual.
 - **Se voltar `blocked`**: baixe o bundle (`testsprite test artifact get <runId>`) e leia o
   `failure.json`. **`blocked` ≠ bug do app** — em geral é o alvo barrando o robô. O caso
   clássico é o **Vercel Security Checkpoint ("Failed to verify your browser", Code 29)**
@@ -110,9 +139,12 @@ falso-negativo:
 - Confirme o login pela **mudança de URL** (redirect ao dashboard), não pelo screenshot
   (que pode estar defasado). Confirme o **badge do plano** correto.
 
-### 5. Varra todas as rotas e funcionalidades (o coração do QA)
+### 5. Varra TODAS as rotas e funcionalidades do inventário (o coração do QA)
 
-Para CADA rota/feature do mapa: navegue → espere carregar → screenshot → e cheque:
+Percorra o inventário COMPLETO do passo 1, item por item — sem pular nenhum. Marque cada
+rota como coberta à medida que testa (uma lista de tarefas ajuda a não perder nenhuma numa
+app grande). "Terminei" = todas as rotas do inventário foram abertas E suas features
+exercidas. Para CADA rota/feature: navegue → espere carregar → screenshot → e cheque:
 
 - **Crash / error boundary** — tela genérica de "Oops/Algo deu errado", página em
   branco, ou fallback do `global-error`. É o bug mais grave: registre a rota.
@@ -196,9 +228,11 @@ https://claude.ai/code/artifact/77e0468a-f47f-4acc-851e-7e4fc8916996
 
 ## Checklist de qualidade (antes de dizer "pronto")
 
-- [ ] Criou os testes no TestSprite e rodou os de maior valor (ou registrou o bloqueio).
+- [ ] Montou o inventário COMPLETO de rotas/features a partir do código (nada de "top N").
+- [ ] Criou um teste TestSprite para CADA rota/fluxo do inventário e rodou todos (ou
+      registrou o bloqueio de cada um que não pôde rodar).
 - [ ] Logou com o usuário de teste e confirmou o plano.
-- [ ] Varreu as rotas públicas E autenticadas do mapa (não só a home).
+- [ ] Varreu TODAS as rotas do inventário (públicas E autenticadas) — nenhuma pulada.
 - [ ] Executou as features de verdade (chat respondeu, código rodou, form submeteu).
 - [ ] Checou o console em erro em cada tela; cruzou com `error_logs` se existia.
 - [ ] Corrigiu e re-verificou AO VIVO cada bug crítico (não só "deve estar ok").
@@ -206,6 +240,9 @@ https://claude.ai/code/artifact/77e0468a-f47f-4acc-851e-7e4fc8916996
 
 ## Don'ts
 
+- Não teste só uma amostra ("top 8–20") — a meta é a aplicação INTEIRA; toda rota do
+  inventário precisa de teste (TestSprite) ou verificação manual antes de "terminei".
+- Não pare no primeiro lote de 50 no `create-batch` se houver mais rotas — rode de novo.
 - Não conclua "passou" sem ter EXECUTADO as features (render não é funcionamento).
 - Não dispare ações irreversíveis/pagas/em massa para "testar".
 - Não invente resultado de teste que você não observou — se não deu para cobrir, diga.
