@@ -1,0 +1,155 @@
+<!--
+  TEMPLATE DE RELATÓRIO DE QA — skill saas-qa-e2e
+  ------------------------------------------------------------------
+  Como usar:
+  1. Copie este arquivo para o scratchpad e substitua todos os {{PLACEHOLDERS}}
+     por dados REAIS da auditoria (nada de lorem).
+  2. Blocos repetíveis estão marcados com <!-- REPEAT ... --> : duplique a
+     <div class="row"> / <div class="bug"> / <li> por item real.
+  3. Pílulas de status disponíveis:
+       <span class="pill ok">OK</span>            verificado passando
+       <span class="pill fixed">OK · corrigido</span>  passava após correção
+       <span class="pill fail">FALHOU</span>       bug aberto (não corrigido)
+       <span class="pill warn">BLOQUEADO</span>    não pôde rodar (infra/ambiente)
+  4. Ajuste o --violet (acento) para a cor da marca do SaaS testado, se fizer
+     sentido; mantenha os semânticos (ok/warn/bad).
+  5. Publique com a ferramenta Artifact (favicon coerente com o SaaS).
+  Nada de <!doctype>/<html>/<head>/<body> — o Artifact embrulha isso.
+-->
+<title>{{SAAS_NOME}} — Relatório de QA</title>
+<style>
+  :root{
+    --bg:#0b0910;--bg2:#12101a;--panel:#17141f;--panel2:#1d1929;
+    --line:#2a2436;--line2:#37304a;
+    --ink:#ece9f2;--ink2:#b7b0c6;--ink3:#847c98;
+    --violet:#8b5cf6;--violet-soft:#a78bfa;--violet-dim:#2a2140;
+    --ok:#34d399;--ok-dim:#123027;
+    --warn:#fbbf24;--warn-dim:#33280d;
+    --bad:#f87171;--bad-dim:#341717;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:
+      radial-gradient(1200px 600px at 80% -10%,rgba(139,92,246,.10),transparent 60%),
+      var(--bg);
+    color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:960px;margin:0 auto;padding:clamp(20px,5vw,56px) clamp(16px,4vw,32px) 80px;}
+  a{color:var(--violet-soft);text-decoration:none} a:hover{text-decoration:underline}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--violet-soft);margin:0 0 14px}
+  h1{font-size:clamp(28px,5vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;font-weight:800}
+  h1 .sub{display:block;color:var(--ink3);font-weight:500;font-size:.5em;letter-spacing:.01em;margin-top:10px}
+  .lede{color:var(--ink2);font-size:17px;max-width:64ch;margin:0}
+  .meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:22px;font-family:var(--mono);font-size:12.5px;color:var(--ink3)}
+  .meta b{color:var(--ink2);font-weight:600}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:34px 0 8px}
+  @media(max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:18px 16px}
+  .kpi .n{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+  .kpi .l{font-size:12px;color:var(--ink3);margin-top:8px;letter-spacing:.02em}
+  .kpi.ok .n{color:var(--ok)} .kpi.warn .n{color:var(--warn)} .kpi.bad .n{color:var(--bad)} .kpi.violet .n{color:var(--violet-soft)}
+  section{margin-top:46px}
+  h2{font-size:13px;font-family:var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line);font-weight:600}
+  h2 .c{color:var(--violet-soft)}
+  .rows{display:flex;flex-direction:column;gap:10px}
+  .row{display:grid;grid-template-columns:26px 1fr auto;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .row .idx{font-family:var(--mono);font-size:12px;color:var(--ink3);text-align:right}
+  .row .name{font-weight:600;font-size:15px}
+  .row .name .d{display:block;font-weight:400;color:var(--ink3);font-size:13px;margin-top:3px}
+  .pill{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+  .pill.ok{color:var(--ok);background:var(--ok-dim);border-color:#1c4a3b}
+  .pill.fixed{color:var(--violet-soft);background:var(--violet-dim);border-color:#3b2f5e}
+  .pill.warn{color:var(--warn);background:var(--warn-dim);border-color:#4a3a12}
+  .pill.fail{color:var(--bad);background:var(--bad-dim);border-color:#5a2222}
+  .row .name .tag{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;color:var(--violet-soft);border:1px solid #3b2f5e;background:var(--violet-dim);border-radius:5px;padding:1px 6px;margin-top:8px}
+  .callout{background:var(--warn-dim);border:1px solid #4a3a12;border-left:3px solid var(--warn);border-radius:12px;padding:20px 22px}
+  .callout h3{margin:0 0 8px;font-size:16px;color:var(--warn);display:flex;align-items:center;gap:9px}
+  .callout p{margin:0 0 12px;color:var(--ink2);font-size:14.5px} .callout p:last-child{margin-bottom:0}
+  .evi{font-family:var(--mono);font-size:12.5px;background:#0e0b14;border:1px solid var(--line);border-radius:8px;padding:12px 14px;color:var(--ink2);margin:12px 0;overflow-x:auto}
+  .evi .k{color:var(--warn)}
+  .bugs{display:flex;flex-direction:column;gap:12px}
+  .bug{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .bug .h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .bug .route{font-family:var(--mono);font-size:12.5px;color:var(--violet-soft);background:var(--violet-dim);border:1px solid #33294f;border-radius:6px;padding:2px 8px}
+  .bug .t{font-weight:700;font-size:14.5px}
+  .bug .status{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ok);letter-spacing:.05em}
+  .bug .cause{margin:10px 0 0;color:var(--ink2);font-size:14px}
+  .bug .fix{margin:8px 0 0;color:var(--ink3);font-size:13px} .bug .fix b{color:var(--ink2);font-weight:600}
+  ol.recs{margin:0;padding:0;list-style:none;counter-reset:r;display:flex;flex-direction:column;gap:12px}
+  ol.recs li{counter-increment:r;position:relative;padding:14px 16px 14px 52px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:14.5px;color:var(--ink2)}
+  ol.recs li::before{content:counter(r);position:absolute;left:14px;top:12px;width:26px;height:26px;display:grid;place-items:center;font-family:var(--mono);font-size:13px;font-weight:700;color:var(--violet-soft);background:var(--violet-dim);border:1px solid #3b2f5e;border-radius:8px}
+  ol.recs li b{color:var(--ink)}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);color:var(--ink3);font-size:12.5px;font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">Relatório de QA · {{DOMINIO}}</p>
+  <h1>{{TITULO}}
+    <span class="sub">{{SUBTITULO}}</span>
+  </h1>
+  <p class="lede">{{RESUMO_EXECUTIVO}}</p>
+
+  <div class="meta">
+    <span><b>Ambiente</b> {{AMBIENTE}}</span>
+    <span><b>Usuário</b> {{USUARIO_TESTE}}</span>
+    <span><b>Data</b> {{DATA}}</span>
+    <span><b>TestSprite</b> <span class="mono">{{TS_PROJETO_OU_NA}}</span></span>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi ok"><div class="n">{{N_OK}}</div><div class="l">Cenários verificados OK</div></div>
+    <div class="kpi violet"><div class="n">{{N_FIX}}</div><div class="l">Bugs corrigidos e no ar</div></div>
+    <div class="kpi bad"><div class="n">{{N_ABERTOS}}</div><div class="l">Bugs em aberto</div></div>
+    <div class="kpi violet"><div class="n">{{N_ROTAS}}</div><div class="l">Rotas/telas varridas</div></div>
+  </div>
+
+  <section>
+    <h2>Cenários <span class="c">— TestSprite + verificação manual</span></h2>
+    <div class="rows">
+      <!-- REPEAT .row por cenário testado -->
+      <div class="row"><div class="idx">01</div>
+        <div class="name">{{CENARIO_NOME}}
+          <span class="d">{{CENARIO_DETALHE}}</span>
+          <!-- opcional: <span class="tag">era um bug — corrigido</span> -->
+        </div><span class="pill ok">OK</span></div>
+      <!-- /REPEAT -->
+    </div>
+  </section>
+
+  <!-- Inclua esta seção SÓ se houve bloqueio de execução (ex.: challenge de bot da Vercel) -->
+  <section>
+    <h2>Cobertura por <span class="c">TestSprite</span></h2>
+    <div class="callout">
+      <h3>⚠ {{TITULO_BLOQUEIO}}</h3>
+      <p>{{EXPLICACAO_BLOQUEIO}}</p>
+      <div class="evi">{{EVIDENCIA_BLOQUEIO}}</div>
+      <p>{{CONFIRMACAO_NAO_E_BUG}}</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Bugs encontrados e <span class="c">corrigidos</span></h2>
+    <div class="bugs">
+      <!-- REPEAT .bug por bug corrigido -->
+      <div class="bug">
+        <div class="h"><span class="route">{{BUG_ROTA}}</span><span class="t">{{BUG_TITULO}}</span><span class="status">✔ no ar</span></div>
+        <p class="cause">{{BUG_CAUSA_RAIZ}}</p>
+        <p class="fix"><b>Fix:</b> {{BUG_FIX}}</p>
+      </div>
+      <!-- /REPEAT -->
+    </div>
+    <p style="color:var(--ink3);font-size:13px;margin-top:14px">{{OBSERVACOES_ADICIONAIS}}</p>
+  </section>
+
+  <section>
+    <h2>Recomendações <span class="c">/ próximos passos</span></h2>
+    <ol class="recs">
+      <!-- REPEAT li por recomendação -->
+      <li><b>{{REC_TITULO}}</b> — {{REC_DETALHE}}</li>
+      <!-- /REPEAT -->
+    </ol>
+  </section>
+
+  <footer>{{RODAPE}}</footer>
+</div>
